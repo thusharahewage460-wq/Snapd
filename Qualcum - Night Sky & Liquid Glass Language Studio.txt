@@ -1,0 +1,2107 @@
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+
+// ============================================================================
+// 1. INLINE SVG ICON SYSTEM (Zero external network/icon dependencies)
+// ============================================================================
+
+function QualcumLogoMark({ className = 'w-5 h-5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      className={className}
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="11.5" cy="11.5" r="7.5" className="opacity-90" />
+      <path d="M16.5 16.5L21 21" />
+      <path
+        d="M11.5 6.5L12.7 9.8L16 11L12.7 12.2L11.5 15.5L10.3 12.2L7 11L10.3 9.8L11.5 6.5Z"
+        fill="currentColor"
+        stroke="none"
+      />
+      <circle cx="19" cy="5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function IconVolume({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+    </svg>
+  );
+}
+
+function IconTurtle({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 17h16" />
+      <path d="M7 17v-3a5 5 0 0 1 10 0v3" />
+      <path d="M12 9v8" />
+      <path d="M17 14h3l2 1.5" />
+      <path d="M8 17l-1 3" />
+      <path d="M16 17l1 3" />
+    </svg>
+  );
+}
+
+function IconSparkles({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+      <path d="M20 3v4" />
+      <path d="M22 5h-4" />
+    </svg>
+  );
+}
+
+function IconCheck({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  );
+}
+
+function IconX({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+  );
+}
+
+function IconRotateCcw({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
+  );
+}
+
+function IconArrowLeft({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <line x1="19" y1="12" x2="5" y2="12" />
+      <polyline points="12 19 5 12 12 5" />
+    </svg>
+  );
+}
+
+function IconArrowRight({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <line x1="5" y1="12" x2="19" y2="12" />
+      <polyline points="12 5 19 12 12 19" />
+    </svg>
+  );
+}
+
+function IconFlame({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M12 2c1.2 3.4-.5 5.8-2.2 7.6C8.1 11.4 7 13 7 15a5 5 0 0 0 10 0c0-2.6-1.5-4.7-3-6.5-.6-.7-1.2-1.4-1.6-2.2-.3.9-.4 1.9-.4 2.7-1.1-.8-2-2.2-2-4.2 0-1 .3-2 0-2.8Z" />
+    </svg>
+  );
+}
+
+function IconStar({ className = 'w-4 h-4', filled = false }) {
+  return (
+    <svg viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} className={className} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+    </svg>
+  );
+}
+
+function IconSearch({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="8" />
+      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+    </svg>
+  );
+}
+
+function IconLayers({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polygon points="12 2 2 7 12 12 22 7 12 2" />
+      <polyline points="2 17 12 22 22 17" />
+      <polyline points="2 12 12 17 22 12" />
+    </svg>
+  );
+}
+
+function IconKeyboard({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+      <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10" />
+    </svg>
+  );
+}
+
+function IconListChecks({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m3 17 2 2 4-4" />
+      <path d="m3 7 2 2 4-4" />
+      <path d="M13 6h8" />
+      <path d="M13 12h8" />
+      <path d="M13 18h8" />
+    </svg>
+  );
+}
+
+function IconAward({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="8" r="6" />
+      <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+    </svg>
+  );
+}
+
+function IconGlobe({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="2" y1="12" x2="22" y2="12" />
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+    </svg>
+  );
+}
+
+function IconPlay({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <polygon points="6 4 20 12 6 20 6 4" />
+    </svg>
+  );
+}
+
+function IconCheckCircle({ className = 'w-5 h-5' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+      <polyline points="22 4 12 14.01 9 11.01" />
+    </svg>
+  );
+}
+
+function IconAlertCircle({ className = 'w-5 h-5' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="8" x2="12" y2="12" />
+      <line x1="12" y1="16" x2="12.01" y2="16" />
+    </svg>
+  );
+}
+
+// ============================================================================
+// 2. CURRICULUM & MULTILINGUAL VOCABULARY DATA (IT, DE, EN, ES, RU)
+// ============================================================================
+
+const LANGUAGES = [
+  {
+    code: 'it',
+    bcp47: 'it-IT',
+    name: 'Italian',
+    nativeName: 'Italiano',
+    badge: 'IT',
+    accent: '#34d399',
+    softBg: 'bg-emerald-400/10',
+    borderColor: 'border-emerald-400/25',
+    textColor: 'text-emerald-300',
+    ringColor: '#34d399',
+    tagline: 'Melodic cadence, expressive idioms & everyday fluency'
+  },
+  {
+    code: 'de',
+    bcp47: 'de-DE',
+    name: 'German',
+    nativeName: 'Deutsch',
+    badge: 'DE',
+    accent: '#fbbf24',
+    softBg: 'bg-amber-400/10',
+    borderColor: 'border-amber-400/25',
+    textColor: 'text-amber-300',
+    ringColor: '#fbbf24',
+    tagline: 'Structured precision, compound nouns & modal verbs'
+  },
+  {
+    code: 'en',
+    bcp47: 'en-US',
+    name: 'English',
+    nativeName: 'English',
+    badge: 'EN',
+    accent: '#38bdf8',
+    softBg: 'bg-sky-400/10',
+    borderColor: 'border-sky-400/25',
+    textColor: 'text-sky-300',
+    ringColor: '#38bdf8',
+    tagline: 'Global communication, phrasal verbs & nuanced idioms'
+  },
+  {
+    code: 'es',
+    bcp47: 'es-ES',
+    name: 'Spanish',
+    nativeName: 'Español',
+    badge: 'ES',
+    accent: '#fb7185',
+    softBg: 'bg-rose-400/10',
+    borderColor: 'border-rose-400/25',
+    textColor: 'text-rose-300',
+    ringColor: '#fb7185',
+    tagline: 'Vibrant conversation, ser vs. estar & rapid comprehension'
+  },
+  {
+    code: 'ru',
+    bcp47: 'ru-RU',
+    name: 'Russian',
+    nativeName: 'Русский',
+    badge: 'RU',
+    accent: '#818cf8',
+    softBg: 'bg-indigo-400/10',
+    borderColor: 'border-indigo-400/25',
+    textColor: 'text-indigo-300',
+    ringColor: '#818cf8',
+    tagline: 'Cyrillic literacy, verbal aspect & expressive cases'
+  }
+];
+
+const CATEGORIES = [
+  { id: 'essentials', name: 'Everyday Essentials', description: 'Greetings, polite expressions, and daily connectors' },
+  { id: 'travel', name: 'Travel & Dining', description: 'Ordering food, directions, transit, and hospitality' },
+  { id: 'verbs', name: 'Verbs & Conjugations', description: 'High-frequency action verbs in natural context' },
+  { id: 'grammar', name: 'Grammar & Cases', description: 'Prepositions, agreement, and structural building blocks' },
+  { id: 'business', name: 'Business & Work', description: 'Meetings, scheduling, deadlines, and collaboration' }
+];
+
+const CONCEPTS = [
+  {
+    id: 'ess-1',
+    category: 'essentials',
+    it: { term: 'Piacere di conoscerti', phonetic: 'pyah-CHEH-reh dee ko-NOH-sher-tee', example: 'Ciao Marco, piacere di conoscerti!', exampleTrans: 'Hi Marco, nice to meet you!' },
+    de: { term: 'Freut mich, dich kennenzulernen', phonetic: 'froyt mikh dikh KEN-nen-tsoo-ler-nen', example: 'Hallo Anna, freut mich, dich kennenzulernen!', exampleTrans: 'Hello Anna, nice to meet you!' },
+    en: { term: 'Nice to meet you', phonetic: 'nys too meet yoo', example: 'Hello Sarah, it is really nice to meet you.', exampleTrans: 'Pleasure meeting you.' },
+    es: { term: 'Mucho gusto en conocerte', phonetic: 'MOO-choh GOOS-toh en koh-noh-SER-teh', example: 'Hola Carlos, mucho gusto en conocerte.', exampleTrans: 'Hi Carlos, nice to meet you.' },
+    ru: { term: 'Приятно познакомиться', phonetic: 'pree-YAT-nuh puhz-nuh-KOH-meet-syuh', example: 'Привет, Анна! Очень приятно познакомиться.', exampleTrans: 'Hi Anna! Very nice to meet you.' }
+  },
+  {
+    id: 'ess-2',
+    category: 'essentials',
+    it: { term: 'Non c’è problema', phonetic: 'non cheh pro-BLEH-mah', example: 'Sei in ritardo? Non c’è problema, ti aspetto.', exampleTrans: 'Are you late? No problem, I will wait for you.' },
+    de: { term: 'Kein Problem', phonetic: 'kyn pro-BLAYM', example: 'Du hast es vergessen? Kein Problem!', exampleTrans: 'You forgot it? No problem!' },
+    en: { term: 'No problem at all', phonetic: 'noh PROB-lem at awl', example: 'Thanks for helping me move—no problem at all!', exampleTrans: 'You are welcome; it was easy.' },
+    es: { term: 'No hay ningún problema', phonetic: 'noh eye neen-GOON proh-BLEH-mah', example: '¿No tienes cambio? No hay ningún problema.', exampleTrans: 'You do not have change? No problem at all.' },
+    ru: { term: 'Без проблем', phonetic: 'bez prub-LEM', example: 'Можешь помочь мне завтра? — Да, без проблем!', exampleTrans: 'Can you help me tomorrow? — Yes, no problem!' }
+  },
+  {
+    id: 'ess-3',
+    category: 'essentials',
+    it: { term: 'Potresti ripetere, per favore?', phonetic: 'po-TREH-stee ree-PEH-teh-reh per fa-VOH-reh', example: 'Scusa, non ho capito. Potresti ripetere, per favore?', exampleTrans: 'Sorry, I did not understand. Could you repeat, please?' },
+    de: { term: 'Könnten Sie das bitte wiederholen?', phonetic: 'KERN-ten zee das BIT-teh vee-der-HOH-len', example: 'Entschuldigung, könnten Sie das bitte wiederholen?', exampleTrans: 'Excuse me, could you please repeat that?' },
+    en: { term: 'Could you repeat that, please?', phonetic: 'kood yoo ri-PEET that pleez', example: 'It is noisy in here—could you repeat that, please?', exampleTrans: 'Asking someone to say something again.' },
+    es: { term: '¿Podrías repetir eso, por favor?', phonetic: 'poh-DREE-ahs reh-peh-TEER EH-soh por fah-VOR', example: 'Hablas muy rápido. ¿Podrías repetir eso, por favor?', exampleTrans: 'You speak very fast. Could you repeat that, please?' },
+    ru: { term: 'Не могли бы вы повторить?', phonetic: 'nee mug-LEE by vy puv-tuh-REET', example: 'Извините, я не расслышал. Не могли бы вы повторить?', exampleTrans: 'Excuse me, I did not catch that. Could you repeat?' }
+  },
+  {
+    id: 'ess-4',
+    category: 'essentials',
+    it: { term: 'Dipende dalla situazione', phonetic: 'dee-PEN-deh DAL-lah see-twah-TSYOH-neh', example: 'Vieni alla festa? Dipende dalla situazione.', exampleTrans: 'Are you coming to the party? It depends on the situation.' },
+    de: { term: 'Es kommt darauf an', phonetic: 'es komt da-ROWF an', example: 'Gehst du morgen wandern? Es kommt darauf an, wie das Wetter ist.', exampleTrans: 'Are you going hiking tomorrow? It depends on the weather.' },
+    en: { term: 'It depends on the situation', phonetic: 'it di-PENDZ on thuh sich-oo-AY-shun', example: 'Will we finish today? Honestly, it depends on the situation.', exampleTrans: 'Outcome varies based on circumstances.' },
+    es: { term: 'Depende de la situación', phonetic: 'deh-PEN-deh deh lah see-twah-SYON', example: '¿Viajamos el viernes? Depende de la situación.', exampleTrans: 'Are we traveling Friday? It depends on the situation.' },
+    ru: { term: 'Это зависит от ситуации', phonetic: 'EH-tuh zuh-VEE-seet ut see-too-AH-tsee-ee', example: 'Мы успеем? — Это зависит от ситуации.', exampleTrans: 'Will we make it in time? — It depends on the situation.' }
+  },
+  {
+    id: 'ess-5',
+    category: 'essentials',
+    it: { term: 'A proposito', phonetic: 'ah pro-POH-zee-toh', example: 'A proposito, hai già prenotato il treno?', exampleTrans: 'By the way, have you booked the train yet?' },
+    de: { term: 'Übrigens', phonetic: 'UE-bri-gens', example: 'Übrigens, ich habe morgen frei.', exampleTrans: 'By the way, I have tomorrow off.' },
+    en: { term: 'By the way', phonetic: 'by thuh way', example: 'By the way, did you remember to bring the keys?', exampleTrans: 'Used to introduce a related or incidental topic.' },
+    es: { term: 'Por cierto', phonetic: 'por SYER-toh', example: 'Por cierto, mañana empieza el curso nuevo.', exampleTrans: 'By the way, the new course starts tomorrow.' },
+    ru: { term: 'Кстати говоря', phonetic: 'KSTAH-tee guh-vuh-RYAH', example: 'Кстати говоря, ты уже читал эту книгу?', exampleTrans: 'By the way, have you read this book yet?' }
+  },
+  {
+    id: 'trv-1',
+    category: 'travel',
+    it: { term: 'Il conto, per favore', phonetic: 'eel KON-toh per fa-VOH-reh', example: 'Cameriere, ci porta il conto, per favore?', exampleTrans: 'Waiter, could you bring us the bill, please?' },
+    de: { term: 'Die Rechnung, bitte', phonetic: 'dee REKH-noong BIT-teh', example: 'Entschuldigung, wir möchten zahlen. Die Rechnung, bitte.', exampleTrans: 'Excuse me, we would like to pay. The check, please.' },
+    en: { term: 'The check, please', phonetic: 'thuh chek pleez', example: 'Everything was delicious. Could we have the check, please?', exampleTrans: 'Requesting the restaurant bill.' },
+    es: { term: 'La cuenta, por favor', phonetic: 'lah KWEN-tah por fah-VOR', example: 'Disculpe, ¿nos trae la cuenta, por favor?', exampleTrans: 'Excuse me, can you bring us the bill, please?' },
+    ru: { term: 'Счёт, пожалуйста', phonetic: 'shchyot puh-ZHAH-luh-stuh', example: 'Всё было очень вкусно. Принесите счёт, пожалуйста.', exampleTrans: 'Everything was delicious. Bring the bill, please.' }
+  },
+  {
+    id: 'trv-2',
+    category: 'travel',
+    it: { term: 'Dov’è la stazione ferroviaria?', phonetic: 'doh-VEH lah stah-TSYOH-neh fer-ro-VYAH-ryah', example: 'Mi scusi, dov’è la stazione ferroviaria più vicina?', exampleTrans: 'Excuse me, where is the nearest train station?' },
+    de: { term: 'Wo ist der Bahnhof?', phonetic: 'voh ist der BAHN-hohf', example: 'Entschuldigung, wo ist der Bahnhof?', exampleTrans: 'Excuse me, where is the train station?' },
+    en: { term: 'Where is the train station?', phonetic: 'wair iz thuh trayn STAY-shun', example: 'Pardon me, where is the main train station?', exampleTrans: 'Asking directions to rail transit.' },
+    es: { term: '¿Dónde está la estación de tren?', phonetic: 'DOHN-deh es-TAH lah es-tah-SYON deh tren', example: 'Perdón, ¿dónde está la estación de tren?', exampleTrans: 'Pardon me, where is the train station?' },
+    ru: { term: 'Где находится вокзал?', phonetic: 'gdeh nuh-KHOH-deet-syuh vuk-ZAHL', example: 'Подскажите, пожалуйста, где находится вокзал?', exampleTrans: 'Could you tell me, please, where the train station is?' }
+  },
+  {
+    id: 'trv-3',
+    category: 'travel',
+    it: { term: 'Vorrei prenotare un tavolo per due', phonetic: 'vor-RAY preh-no-TAH-reh oon TAH-vo-lo per DOO-eh', example: 'Buonasera, vorrei prenotare un tavolo per due alle otto.', exampleTrans: 'Good evening, I would like to book a table for two at eight.' },
+    de: { term: 'Ich möchte einen Tisch für zwei reservieren', phonetic: 'ikh MERKH-teh EYE-nen tish fuer tsvy re-zer-VEE-ren', example: 'Guten Abend, ich möchte einen Tisch für zwei reservieren.', exampleTrans: 'Good evening, I would like to reserve a table for two.' },
+    en: { term: 'I would like to book a table for two', phonetic: 'eye wood lyk too book uh TAY-bul for too', example: 'Hi, I would like to book a table for two tonight.', exampleTrans: 'Making a restaurant reservation.' },
+    es: { term: 'Quisiera reservar una mesa para dos', phonetic: 'kee-SYEH-rah reh-ser-VAR OO-nah MEH-sah PAH-rah dos', example: 'Buenas noches, quisiera reservar una mesa para dos.', exampleTrans: 'Good evening, I would like to reserve a table for two.' },
+    ru: { term: 'Я хотел бы забронировать столик на двоих', phonetic: 'yah khuh-TEL by zuh-bruh-NEE-ruh-vuht STOH-leek nuh dvuh-EEKH', example: 'Добрый вечер, я хотел бы забронировать столик на двоих.', exampleTrans: 'Good evening, I would like to reserve a table for two.' }
+  },
+  {
+    id: 'trv-4',
+    category: 'travel',
+    it: { term: 'Un biglietto di andata e ritorno', phonetic: 'oon bee-LYET-toh dee an-DAH-tah eh ree-TOR-no', example: 'Vorrei un biglietto di andata e ritorno per Milano.', exampleTrans: 'I would like a round-trip ticket to Milan.' },
+    de: { term: 'Eine Hin- und Rückfahrkarte', phonetic: 'EYE-neh hin oont RUEK-fahr-kar-teh', example: 'Eine Hin- und Rückfahrkarte nach Berlin, bitte.', exampleTrans: 'One round-trip ticket to Berlin, please.' },
+    en: { term: 'A round-trip ticket', phonetic: 'uh rownd trip TIK-it', example: 'I bought a round-trip ticket for the weekend.', exampleTrans: 'A ticket to a destination and back again.' },
+    es: { term: 'Un billete de ida y vuelta', phonetic: 'oon bee-YEH-teh deh EE-dah ee VWEL-tah', example: 'Necesito un billete de ida y vuelta a Madrid.', exampleTrans: 'I need a round-trip ticket to Madrid.' },
+    ru: { term: 'Билет туда и обратно', phonetic: 'bee-LET too-DAH ee ub-RAHT-nuh', example: 'Мне нужен один билет туда и обратно.', exampleTrans: 'I need one round-trip ticket.' }
+  },
+  {
+    id: 'vrb-1',
+    category: 'verbs',
+    it: { term: 'Riuscire a fare qualcosa', phonetic: 'ryoo-SHEE-reh ah FAH-reh kwal-KOH-zah', example: 'Domani riuscirò finalmente a finire il progetto.', exampleTrans: 'Tomorrow I will finally manage to finish the project.' },
+    de: { term: 'Es schaffen, etwas zu tun', phonetic: 'es SHAF-fen ET-vas tsoo toon', example: 'Ich bin sicher, dass wir es rechtzeitig schaffen.', exampleTrans: 'I am sure that we will manage it on time.' },
+    en: { term: 'To manage to accomplish', phonetic: 'too MAN-ij too uh-KOM-plish', example: 'Despite the rain, we managed to reach the summit.', exampleTrans: 'Succeeding in doing something difficult.' },
+    es: { term: 'Lograr hacer algo', phonetic: 'loh-GRAR ah-SER AL-goh', example: 'Después de estudiar mucho, logró aprobar el examen.', exampleTrans: 'After studying a lot, she managed to pass the exam.' },
+    ru: { term: 'Удаваться / Смочь сделать', phonetic: 'oo-duh-VAHT-syuh / smoch ZDEH-luht', example: 'Мне удалось быстро найти решение.', exampleTrans: 'I managed to find a solution quickly.' }
+  },
+  {
+    id: 'vrb-2',
+    category: 'verbs',
+    it: { term: 'Ricordarsi di', phonetic: 'ree-kor-DAR-see dee', example: 'Ricordati di chiudere la porta quando esci.', exampleTrans: 'Remember to close the door when you leave.' },
+    de: { term: 'Sich erinnern an', phonetic: 'zikh er-IN-nern an', example: 'Ich erinnere mich gut an unseren letzten Urlaub.', exampleTrans: 'I remember our last vacation well.' },
+    en: { term: 'To remember clearly', phonetic: 'too ri-MEM-ber KLEER-lee', example: 'I still remember the first day we met.', exampleTrans: 'Retaining or recalling a memory.' },
+    es: { term: 'Acordarse de', phonetic: 'ah-kor-DAR-seh deh', example: '¿Te acuerdas de dónde dejamos el coche?', exampleTrans: 'Do you remember where we left the car?' },
+    ru: { term: 'Вспоминать / Помнить', phonetic: 'fspuh-mee-NAHT / POHM-neet', example: 'Я хорошо помню этот прекрасный день.', exampleTrans: 'I remember that wonderful day well.' }
+  },
+  {
+    id: 'vrb-3',
+    category: 'verbs',
+    it: { term: 'Scegliere con cura', phonetic: 'SHEH-lyeh-reh kon KOO-rah', example: 'Devi scegliere con cura le parole giuste.', exampleTrans: 'You must choose the right words carefully.' },
+    de: { term: 'Sorgfältig auswählen', phonetic: 'ZORK-fel-tikh OWS-vay-len', example: 'Wir sollten unsere nächsten Schritte sorgfältig auswählen.', exampleTrans: 'We should choose our next steps carefully.' },
+    en: { term: 'To choose carefully', phonetic: 'too chooz KAIR-fuh-lee', example: 'Take your time and choose carefully.', exampleTrans: 'Selecting thoughtfully among options.' },
+    es: { term: 'Elegir con cuidado', phonetic: 'eh-leh-HEER kon kwee-DAH-doh', example: 'Es importante elegir con cuidado tus prioridades.', exampleTrans: 'It is important to choose your priorities carefully.' },
+    ru: { term: 'Тщательно выбирать', phonetic: 'TSHCHAH-tel-nuh vy-bee-RAHT', example: 'Он всегда тщательно выбирает книги для чтения.', exampleTrans: 'He always carefully chooses books to read.' }
+  },
+  {
+    id: 'vrb-4',
+    category: 'verbs',
+    it: { term: 'Migliorare ogni giorno', phonetic: 'mee-lyo-RAH-reh OH-nyee JOR-no', example: 'Con la pratica costante puoi migliorare ogni giorno.', exampleTrans: 'With constant practice you can improve every day.' },
+    de: { term: 'Sich jeden Tag verbessern', phonetic: 'zikh YAY-den tahk fer-BES-sern', example: 'Durch Übung kann man sich jeden Tag verbessern.', exampleTrans: 'Through practice one can improve every day.' },
+    en: { term: 'To improve every day', phonetic: 'too im-PROOV EV-ree day', example: 'Reading aloud helps your pronunciation improve every day.', exampleTrans: 'Becoming steadily better over time.' },
+    es: { term: 'Mejorar cada día', phonetic: 'meh-hoh-RAR KAH-dah DEE-ah', example: 'Si practicas un poco, vas a mejorar cada día.', exampleTrans: 'If you practice a little, you will improve every day.' },
+    ru: { term: 'Улучшаться каждый день', phonetic: 'oo-loot-SHAHT-syuh KAHZH-dy den', example: 'Мой русский язык улучшается каждый день.', exampleTrans: 'My Russian is improving every day.' }
+  },
+  {
+    id: 'grm-1',
+    category: 'grammar',
+    it: { term: 'Nonostante il maltempo', phonetic: 'no-no-STAN-teh eel mal-TEM-po', example: 'Nonostante il maltempo, siamo usciti a fare una passeggiata.', exampleTrans: 'Despite the bad weather, we went out for a walk.' },
+    de: { term: 'Trotz des schlechten Wetters', phonetic: 'trots des SHLEKH-ten VET-ters', example: 'Trotz des schlechten Wetters gingen wir spazieren.', exampleTrans: 'Despite the bad weather (Genitive), we went for a walk.' },
+    en: { term: 'Despite the bad weather', phonetic: 'di-SPYT thuh bad WETH-er', example: 'Despite the bad weather, the flight departed on time.', exampleTrans: 'Concessive preposition showing contrast.' },
+    es: { term: 'A pesar del mal tiempo', phonetic: 'ah peh-SAR del mal TYEM-poh', example: 'A pesar del mal tiempo, disfrutamos mucho el viaje.', exampleTrans: 'Despite the bad weather, we enjoyed the trip very much.' },
+    ru: { term: 'Несмотря на плохую погоду', phonetic: 'nees-mut-RYAH nuh pluh-KHOO-yoo puh-GOH-doo', example: 'Несмотря на плохую погоду, мы пошли гулять.', exampleTrans: 'Despite the bad weather (Accusative), we went for a walk.' }
+  },
+  {
+    id: 'grm-2',
+    category: 'grammar',
+    it: { term: 'Affinché tu possa capire', phonetic: 'af-feen-KEH too POS-sah kah-PEE-reh', example: 'Te lo spiego lentamente affinché tu possa capire.', exampleTrans: 'I explain it slowly so that you can understand (Subjunctive).' },
+    de: { term: 'Damit du es verstehen kannst', phonetic: 'da-MIT doo es fer-SHTAY-en kanst', example: 'Ich erkläre es langsam, damit du es verstehen kannst.', exampleTrans: 'I explain it slowly so that you can understand it.' },
+    en: { term: 'So that you can understand', phonetic: 'soh that yoo kan un-der-STAND', example: 'I wrote down the steps so that you can understand.', exampleTrans: 'Purpose clause expressing intended result.' },
+    es: { term: 'Para que puedas entender', phonetic: 'PAH-rah keh PWEH-dahs en-ten-DER', example: 'Te doy un ejemplo para que puedas entender mejor.', exampleTrans: 'I give you an example so that you can understand better (Subjunctive).' },
+    ru: { term: 'Чтобы ты мог понять', phonetic: 'SHTOH-by ty mok puh-NYAHT', example: 'Я говорю медленно, чтобы ты мог всё понять.', exampleTrans: 'I am speaking slowly so that you can understand everything.' }
+  },
+  {
+    id: 'grm-3',
+    category: 'grammar',
+    it: { term: 'Prima di prendere una decisione', phonetic: 'PREE-mah dee PREN-deh-reh OO-nah deh-chee-ZYOH-neh', example: 'Rifletti bene prima di prendere una decisione.', exampleTrans: 'Think carefully before making a decision.' },
+    de: { term: 'Bevor man eine Entscheidung trifft', phonetic: 'be-FOR man EYE-neh ent-SHY-doong trift', example: 'Man sollte nachdenken, bevor man eine Entscheidung trifft.', exampleTrans: 'One should think before making a decision.' },
+    en: { term: 'Before making a decision', phonetic: 'bi-FOR MAY-king uh di-SIZH-un', example: 'Gather all the facts before making a decision.', exampleTrans: 'Temporal clause with gerund/participle.' },
+    es: { term: 'Antes de tomar una decisión', phonetic: 'AN-tes deh toh-MAR OO-nah deh-see-SYON', example: 'Consulta con el equipo antes de tomar una decisión.', exampleTrans: 'Consult with the team before making a decision.' },
+    ru: { term: 'Прежде чем принять решение', phonetic: 'PREZH-deh chem pree-NYAHT ree-SHEH-nee-yeh', example: 'Подумай дважды, прежде чем принять решение.', exampleTrans: 'Think twice before making a decision.' }
+  },
+  {
+    id: 'biz-1',
+    category: 'business',
+    it: { term: 'Fissare una riunione', phonetic: 'fees-SAH-reh OO-nah ryoo-NYOH-neh', example: 'Possiamo fissare una riunione per giovedì mattina?', exampleTrans: 'Can we schedule a meeting for Thursday morning?' },
+    de: { term: 'Einen Termin vereinbaren', phonetic: 'EYE-nen ter-MEEN fer-EYEN-bah-ren', example: 'Ich möchte gerne einen Termin für nächste Woche vereinbaren.', exampleTrans: 'I would like to schedule an appointment for next week.' },
+    en: { term: 'To schedule a meeting', phonetic: 'too SKEJ-ool uh MEE-ting', example: 'Let us schedule a meeting to review the quarterly goals.', exampleTrans: 'Arranging a time for colleagues to meet.' },
+    es: { term: 'Programar una reunión', phonetic: 'proh-grah-MAR OO-nah reh-oo-NYON', example: '¿Podemos programar una reunión para el martes?', exampleTrans: 'Can we schedule a meeting for Tuesday?' },
+    ru: { term: 'Назначить встречу', phonetic: 'nuz-NAH-cheet FSTREH-choo', example: 'Давайте назначим встречу на завтра утром.', exampleTrans: 'Let us schedule a meeting for tomorrow morning.' }
+  },
+  {
+    id: 'biz-2',
+    category: 'business',
+    it: { term: 'Rispettare la scadenza', phonetic: 'ree-spet-TAH-reh lah skah-DEN-tsah', example: 'Lavoriamo insieme per rispettare la scadenza.', exampleTrans: 'Let us work together to meet the deadline.' },
+    de: { term: 'Die Frist einhalten', phonetic: 'dee frist EYEN-hal-ten', example: 'Es ist entscheidend, dass wir die Frist einhalten.', exampleTrans: 'It is crucial that we meet the deadline.' },
+    en: { term: 'To meet the deadline', phonetic: 'too meet thuh DED-lyn', example: 'The team worked efficiently to meet the deadline.', exampleTrans: 'Completing work on or before the due date.' },
+    es: { term: 'Cumplir con el plazo', phonetic: 'koom-PLEER kon el PLAH-soh', example: 'Necesitamos organizarnos para cumplir con el plazo.', exampleTrans: 'We need to organize ourselves to meet the deadline.' },
+    ru: { term: 'Уложиться в срок', phonetic: 'oo-luh-ZHIT-syuh f srok', example: 'Нам важно уложиться в срок по этому проекту.', exampleTrans: 'It is important for us to meet the deadline on this project.' }
+  },
+  {
+    id: 'biz-3',
+    category: 'business',
+    it: { term: 'Condividere un aggiornamento', phonetic: 'kon-dee-VEE-deh-reh oon ad-jor-nah-MEN-toh', example: 'Vorrei condividere un breve aggiornamento sul progetto.', exampleTrans: 'I would like to share a quick update on the project.' },
+    de: { term: 'Ein kurzes Update teilen', phonetic: 'eyen KOOR-tses UP-dayt TY-len', example: 'Ich möchte ein kurzes Update zum Projektstatus teilen.', exampleTrans: 'I would like to share a quick update on the project status.' },
+    en: { term: 'To share a quick update', phonetic: 'too shair uh kwik UP-dayt', example: 'I wanted to share a quick update on our progress.', exampleTrans: 'Communicating recent status or news.' },
+    es: { term: 'Compartir una actualización', phonetic: 'kom-par-TEER OO-nah ak-twah-lee-sah-SYON', example: 'Quisiera compartir una actualización sobre el lanzamiento.', exampleTrans: 'I would like to share an update about the launch.' },
+    ru: { term: 'Поделиться новостями по проекту', phonetic: 'puh-dee-LEET-syuh nuh-vuhs-TYAH-mee puh pruh-EK-too', example: 'Хочу поделиться последними новостями по проекту.', exampleTrans: 'I want to share the latest updates on the project.' }
+  }
+];
+
+// ============================================================================
+// 3. LIQUID GLASS DESIGN TOKENS & GRADING HELPERS
+// ============================================================================
+
+const GLASS_PANEL =
+  'bg-white/[0.045] backdrop-blur-2xl backdrop-saturate-150 border border-white/[0.14] shadow-[0_18px_50px_rgba(2,5,18,0.65),inset_0_1px_0_0_rgba(255,255,255,0.22)]';
+
+const GLASS_CARD_INTERACTIVE =
+  'bg-white/[0.04] hover:bg-white/[0.075] backdrop-blur-2xl backdrop-saturate-150 border border-white/[0.13] hover:border-white/[0.28] shadow-[0_12px_38px_rgba(2,5,18,0.55),inset_0_1px_0_0_rgba(255,255,255,0.20)] transition-all duration-300';
+
+const GLASS_SUB_PANEL =
+  'bg-[#0a1026]/45 backdrop-blur-xl border border-white/[0.10] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12)]';
+
+const LIQUID_PRIMARY_BTN =
+  'relative overflow-hidden bg-gradient-to-b from-indigo-400/90 via-indigo-500/90 to-sky-600/95 hover:from-indigo-300/95 hover:via-indigo-400/95 hover:to-sky-500 text-white border border-white/25 shadow-[0_8px_24px_rgba(79,70,229,0.45),inset_0_1px_0_0_rgba(255,255,255,0.45)] transition-all duration-200';
+
+function normalizeAnswer(str) {
+  return String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()¿?¡’'"]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function evaluateAnswer(userInput, expectedTerm) {
+  const cleanUser = String(userInput || '').trim();
+  const cleanExpected = String(expectedTerm || '').trim();
+
+  if (!cleanUser) {
+    return { isCorrect: false, isExact: false, hadAccentDiff: false };
+  }
+
+  const exactMatch =
+    cleanUser.toLowerCase().replace(/[.,!?¿¡’'"]/g, '').trim() ===
+    cleanExpected.toLowerCase().replace(/[.,!?¿¡’'"]/g, '').trim();
+
+  const lenientMatch = normalizeAnswer(cleanUser) === normalizeAnswer(cleanExpected);
+
+  return {
+    isCorrect: exactMatch || lenientMatch,
+    isExact: exactMatch,
+    hadAccentDiff: !exactMatch && lenientMatch
+  };
+}
+
+// ============================================================================
+// 4. SHARED VISUAL COMPONENTS (Progress Ring, Night Sky + Aurora Backdrop)
+// ============================================================================
+
+function ProgressRing({ progress = 0, size = 48, strokeWidth = 4, color = '#818cf8', children }) {
+  const radius = (size - strokeWidth) / 2;
+  const circumference = radius * 2 * Math.PI;
+  const clamped = Math.min(100, Math.max(0, progress));
+  const offset = circumference - (clamped / 100) * circumference;
+
+  return (
+    <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90 transform" aria-hidden="true">
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="transparent"
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          className="text-indigo-950/80"
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="transparent"
+          stroke={color}
+          strokeWidth={strokeWidth}
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          strokeLinecap="round"
+          style={{ filter: `drop-shadow(0 0 6px ${color}55)` }}
+          className="transition-all duration-500 ease-out"
+        />
+      </svg>
+      <div className="absolute inset-0 flex items-center justify-center">{children}</div>
+    </div>
+  );
+}
+
+function NightSkyBackdrop() {
+  const stars = useMemo(
+    () => [
+      { top: '6%', left: '12%', size: 2, delay: '0s', opacity: 0.75 },
+      { top: '14%', left: '28%', size: 1.5, delay: '1.2s', opacity: 0.5 },
+      { top: '9%', left: '54%', size: 2.5, delay: '2.1s', opacity: 0.85 },
+      { top: '18%', left: '76%', size: 1.5, delay: '0.6s', opacity: 0.55 },
+      { top: '11%', left: '89%', size: 2, delay: '1.8s', opacity: 0.7 },
+      { top: '31%', left: '8%', size: 1.5, delay: '2.5s', opacity: 0.45 },
+      { top: '27%', left: '42%', size: 1.5, delay: '0.9s', opacity: 0.4 },
+      { top: '36%', left: '67%', size: 2, delay: '1.5s', opacity: 0.6 },
+      { top: '44%', left: '93%', size: 1.5, delay: '2.8s', opacity: 0.5 },
+      { top: '58%', left: '16%', size: 2, delay: '1.1s', opacity: 0.55 },
+      { top: '64%', left: '82%', size: 1.5, delay: '0.4s', opacity: 0.45 },
+      { top: '78%', left: '34%', size: 2, delay: '2.2s', opacity: 0.6 },
+      { top: '84%', left: '71%', size: 1.5, delay: '1.7s', opacity: 0.5 },
+      { top: '91%', left: '11%', size: 2, delay: '0.7s', opacity: 0.65 }
+    ],
+    []
+  );
+
+  return (
+    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 85% 55% at 50% -12%, rgba(99, 102, 241, 0.22), transparent 72%), linear-gradient(180deg, #040712 0%, #070C1F 50%, #040712 100%)'
+        }}
+      />
+      <div
+        className="liquid-orb-slow absolute -top-28 left-[8%] w-[34rem] h-[34rem] rounded-full opacity-35 blur-[110px]"
+        style={{ background: 'radial-gradient(circle, rgba(99, 102, 241, 0.65) 0%, rgba(59, 130, 246, 0.15) 60%, transparent 75%)' }}
+      />
+      <div
+        className="liquid-orb-reverse absolute top-[18%] right-[4%] w-[30rem] h-[30rem] rounded-full opacity-30 blur-[105px]"
+        style={{ background: 'radial-gradient(circle, rgba(56, 189, 248, 0.55) 0%, rgba(129, 140, 248, 0.12) 60%, transparent 75%)' }}
+      />
+      <div
+        className="liquid-orb-slow absolute bottom-[6%] left-[22%] w-[36rem] h-[28rem] rounded-full opacity-25 blur-[115px]"
+        style={{ background: 'radial-gradient(circle, rgba(139, 92, 246, 0.55) 0%, rgba(14, 165, 233, 0.12) 60%, transparent 75%)' }}
+      />
+      {stars.map((s, idx) => (
+        <span
+          key={idx}
+          className="absolute rounded-full bg-slate-100 animate-pulse"
+          style={{
+            top: s.top,
+            left: s.left,
+            width: `${s.size}px`,
+            height: `${s.size}px`,
+            opacity: s.opacity,
+            animationDuration: '4s',
+            animationDelay: s.delay,
+            boxShadow: '0 0 8px rgba(248, 250, 252, 0.85)'
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// ============================================================================
+// 5. MAIN APPLICATION COMPONENT
+// ============================================================================
+
+const STORAGE_KEY = 'qualcum_progress_v1';
+
+const DEFAULT_PROGRESS = {
+  baseLang: 'en',
+  streak: 3,
+  lastStudyDate: new Date().toISOString().slice(0, 10),
+  mastery: {
+    'it:ess-1': 100,
+    'it:ess-2': 80,
+    'it:trv-1': 100,
+    'de:ess-1': 80,
+    'de:trv-1': 100,
+    'es:ess-1': 100,
+    'es:ess-2': 100,
+    'ru:ess-1': 80,
+    'en:ess-1': 100
+  },
+  starred: ['it:trv-1', 'ru:ess-1', 'de:grm-1']
+};
+
+export default function App() {
+  const [userData, setUserData] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+          ...DEFAULT_PROGRESS,
+          ...parsed,
+          mastery: { ...DEFAULT_PROGRESS.mastery, ...(parsed.mastery || {}) },
+          starred: Array.isArray(parsed.starred) ? parsed.starred : DEFAULT_PROGRESS.starred
+        };
+      }
+    } catch {
+      // Fallback safely when localStorage is unavailable
+    }
+    return DEFAULT_PROGRESS;
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
+    } catch {
+      // Ignore storage write restrictions
+    }
+  }, [userData]);
+
+  const [view, setView] = useState('desk'); // 'desk' | 'language' | 'session' | 'phrasebook'
+  const [selectedLangCode, setSelectedLangCode] = useState('it');
+  const [sessionConfig, setSessionConfig] = useState({
+    langCode: 'it',
+    categoryId: 'all',
+    mode: 'flashcard'
+  });
+
+  const [slowSpeech, setSlowSpeech] = useState(false);
+  const [speakingText, setSpeakingText] = useState(null);
+
+  const speak = useCallback(
+    (text, langCode, forceSlow = null) => {
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const langObj = LANGUAGES.find((l) => l.code === langCode) || LANGUAGES[0];
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = langObj.bcp47;
+        const useSlow = forceSlow !== null ? forceSlow : slowSpeech;
+        utterance.rate = useSlow ? 0.65 : 0.96;
+
+        const voices = window.speechSynthesis.getVoices();
+        const matchingVoice =
+          voices.find((v) => v.lang && v.lang.toLowerCase() === langObj.bcp47.toLowerCase()) ||
+          voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(langCode.toLowerCase()));
+        if (matchingVoice) {
+          utterance.voice = matchingVoice;
+        }
+
+        setSpeakingText(text);
+        utterance.onend = () => setSpeakingText(null);
+        utterance.onerror = () => setSpeakingText(null);
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        setSpeakingText(null);
+      }
+    },
+    [slowSpeech]
+  );
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+    }
+  }, []);
+
+  const getMastery = useCallback(
+    (langCode, conceptId) => userData.mastery[`${langCode}:${conceptId}`] || 0,
+    [userData.mastery]
+  );
+
+  const updateMastery = useCallback((langCode, conceptId, rating) => {
+    setUserData((prev) => {
+      const key = `${langCode}:${conceptId}`;
+      const current = prev.mastery[key] || 0;
+      let nextScore = current;
+      if (rating === 'again') {
+        nextScore = Math.max(0, current - 25);
+      } else if (rating === 'good') {
+        nextScore = Math.min(100, current + 35);
+      } else if (rating === 'easy') {
+        nextScore = 100;
+      }
+
+      const today = new Date().toISOString().slice(0, 10);
+      const nextStreak = prev.lastStudyDate === today ? prev.streak : prev.streak + 1;
+
+      return {
+        ...prev,
+        streak: nextStreak,
+        lastStudyDate: today,
+        mastery: {
+          ...prev.mastery,
+          [key]: nextScore
+        }
+      };
+    });
+  }, []);
+
+  const toggleStar = useCallback((langCode, conceptId) => {
+    const key = `${langCode}:${conceptId}`;
+    setUserData((prev) => {
+      const exists = prev.starred.includes(key);
+      return {
+        ...prev,
+        starred: exists ? prev.starred.filter((k) => k !== key) : [...prev.starred, key]
+      };
+    });
+  }, []);
+
+  const isStarred = useCallback(
+    (langCode, conceptId) => userData.starred.includes(`${langCode}:${conceptId}`),
+    [userData.starred]
+  );
+
+  const setBaseLanguage = (code) => {
+    setUserData((prev) => ({ ...prev, baseLang: code }));
+  };
+
+  const languageStats = useMemo(() => {
+    const stats = {};
+    LANGUAGES.forEach((lang) => {
+      const total = CONCEPTS.length;
+      let masteredCount = 0;
+      let totalPoints = 0;
+      CONCEPTS.forEach((c) => {
+        const m = getMastery(lang.code, c.id);
+        if (m >= 80) masteredCount += 1;
+        totalPoints += m;
+      });
+      const avgPct = total > 0 ? Math.round(totalPoints / total) : 0;
+      const starredCount = userData.starred.filter((k) => k.startsWith(`${lang.code}:`)).length;
+      stats[lang.code] = { total, masteredCount, avgPct, starredCount };
+    });
+    return stats;
+  }, [getMastery, userData.starred]);
+
+  const totalMasteredAcrossAll = useMemo(
+    () => Object.values(languageStats).reduce((acc, s) => acc + s.masteredCount, 0),
+    [languageStats]
+  );
+
+  const openLanguage = (code) => {
+    setSelectedLangCode(code);
+    setView('language');
+  };
+
+  const startSession = (langCode, categoryId = 'all', mode = 'flashcard') => {
+    setSessionConfig({ langCode, categoryId, mode });
+    setView('session');
+  };
+
+  const baseLangObj = LANGUAGES.find((l) => l.code === userData.baseLang) || LANGUAGES[2];
+
+  return (
+    <div className="min-h-screen bg-[#040712] text-[#F8FAFC] font-sans selection:bg-indigo-400/40 selection:text-white relative flex flex-col">
+      <style>{`
+        @keyframes liquidFloat {
+          0%, 100% { transform: translate3d(0px, 0px, 0) scale(1); }
+          50% { transform: translate3d(24px, -18px, 0) scale(1.06); }
+        }
+        @keyframes liquidFloatReverse {
+          0%, 100% { transform: translate3d(0px, 0px, 0) scale(1); }
+          50% { transform: translate3d(-22px, 20px, 0) scale(1.05); }
+        }
+        .liquid-orb-slow {
+          animation: liquidFloat 16s ease-in-out infinite;
+        }
+        .liquid-orb-reverse {
+          animation: liquidFloatReverse 19s ease-in-out infinite;
+        }
+      `}</style>
+
+      <NightSkyBackdrop />
+
+      {/* Top Liquid Glass Navigation Bar */}
+      <header className="sticky top-0 z-30 backdrop-blur-2xl backdrop-saturate-150 bg-[#070C20]/60 border-b border-white/[0.12] shadow-[0_8px_32px_rgba(2,5,18,0.5),inset_0_-1px_0_0_rgba(255,255,255,0.06)]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setView('desk')}
+            className="flex items-center gap-3 text-left group focus:outline-none"
+          >
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-indigo-400/90 via-indigo-600/90 to-sky-500/95 border border-white/30 text-white flex items-center justify-center shadow-[0_0_24px_rgba(99,102,241,0.55),inset_0_1px_0_0_rgba(255,255,255,0.5)] group-hover:scale-105 transition-transform">
+              <QualcumLogoMark className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="font-sans text-lg sm:text-xl font-bold tracking-tight block leading-none text-[#F8FAFC]">
+                Qualcum
+              </span>
+              <span className="text-[10px] uppercase tracking-[0.2em] text-sky-300/90 font-semibold">
+                Liquid Night Studio
+              </span>
+            </div>
+          </button>
+
+          <nav className="hidden md:flex items-center gap-1 bg-white/[0.04] backdrop-blur-xl border border-white/[0.12] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14)] p-1 rounded-2xl">
+            <button
+              type="button"
+              onClick={() => setView('desk')}
+              className={`px-3.5 py-1.5 rounded-xl text-sm font-medium transition-all ${
+                view === 'desk'
+                  ? 'bg-white/[0.14] text-white border border-white/25 shadow-[0_4px_14px_rgba(99,102,241,0.25),inset_0_1px_0_0_rgba(255,255,255,0.3)]'
+                  : 'text-[#94A3B8] hover:text-white hover:bg-white/[0.05]'
+              }`}
+            >
+              Study Desk
+            </button>
+            <button
+              type="button"
+              onClick={() => setView('language')}
+              className={`px-3.5 py-1.5 rounded-xl text-sm font-medium transition-all ${
+                view === 'language'
+                  ? 'bg-white/[0.14] text-white border border-white/25 shadow-[0_4px_14px_rgba(99,102,241,0.25),inset_0_1px_0_0_rgba(255,255,255,0.3)]'
+                  : 'text-[#94A3B8] hover:text-white hover:bg-white/[0.05]'
+              }`}
+            >
+              Topics & Decks
+            </button>
+            <button
+              type="button"
+              onClick={() => setView('phrasebook')}
+              className={`px-3.5 py-1.5 rounded-xl text-sm font-medium transition-all ${
+                view === 'phrasebook'
+                  ? 'bg-white/[0.14] text-white border border-white/25 shadow-[0_4px_14px_rgba(99,102,241,0.25),inset_0_1px_0_0_rgba(255,255,255,0.3)]'
+                  : 'text-[#94A3B8] hover:text-white hover:bg-white/[0.05]'
+              }`}
+            >
+              Phrasebook
+            </button>
+          </nav>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-1.5 bg-white/[0.05] backdrop-blur-xl border border-white/[0.15] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.18)] rounded-xl px-2.5 py-1.5">
+              <IconGlobe className="w-3.5 h-3.5 text-sky-300 hidden sm:block" />
+              <label htmlFor="base-lang-select" className="text-xs text-[#94A3B8] hidden sm:inline">
+                I speak:
+              </label>
+              <select
+                id="base-lang-select"
+                value={userData.baseLang}
+                onChange={(e) => setBaseLanguage(e.target.value)}
+                className="bg-transparent text-xs sm:text-sm font-semibold text-[#F8FAFC] focus:outline-none cursor-pointer"
+              >
+                {LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code} className="bg-[#0B1026] text-[#F8FAFC]">
+                    {l.badge} · {l.nativeName}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div
+              className="flex items-center gap-1.5 bg-amber-400/[0.12] backdrop-blur-xl border border-amber-300/30 text-amber-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold shadow-[0_4px_16px_rgba(251,191,36,0.16),inset_0_1px_0_0_rgba(255,255,255,0.2)]"
+              title="Daily Study Streak"
+            >
+              <IconFlame className="w-4 h-4 text-amber-400" />
+              <span>{userData.streak}d</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex md:hidden border-t border-white/[0.10] px-4 py-1.5 justify-around bg-[#070C20]/70 backdrop-blur-xl">
+          <button
+            type="button"
+            onClick={() => setView('desk')}
+            className={`text-xs font-medium py-1 px-3 rounded-lg transition-all ${
+              view === 'desk'
+                ? 'bg-white/[0.14] text-white border border-white/25'
+                : 'text-[#94A3B8]'
+            }`}
+          >
+            Study Desk
+          </button>
+          <button
+            type="button"
+            onClick={() => setView('language')}
+            className={`text-xs font-medium py-1 px-3 rounded-lg transition-all ${
+              view === 'language'
+                ? 'bg-white/[0.14] text-white border border-white/25'
+                : 'text-[#94A3B8]'
+            }`}
+          >
+            Topics
+          </button>
+          <button
+            type="button"
+            onClick={() => setView('phrasebook')}
+            className={`text-xs font-medium py-1 px-3 rounded-lg transition-all ${
+              view === 'phrasebook'
+                ? 'bg-white/[0.14] text-white border border-white/25'
+                : 'text-[#94A3B8]'
+            }`}
+          >
+            Phrasebook
+          </button>
+        </div>
+      </header>
+
+      {/* Main Content Area */}
+      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+        {view === 'desk' && (
+          <LanguageDeskView
+            languages={LANGUAGES}
+            stats={languageStats}
+            totalMastered={totalMasteredAcrossAll}
+            streak={userData.streak}
+            baseLangObj={baseLangObj}
+            onSelectLanguage={openLanguage}
+            onQuickPractice={(code, mode) => startSession(code, 'all', mode)}
+            onOpenPhrasebook={() => setView('phrasebook')}
+          />
+        )}
+
+        {view === 'language' && (
+          <LanguageExplorerView
+            langCode={selectedLangCode}
+            onChangeLang={setSelectedLangCode}
+            baseLangObj={baseLangObj}
+            categories={CATEGORIES}
+            concepts={CONCEPTS}
+            getMastery={getMastery}
+            starredCount={languageStats[selectedLangCode]?.starredCount || 0}
+            onStartSession={startSession}
+            onBack={() => setView('desk')}
+          />
+        )}
+
+        {view === 'session' && (
+          <PracticeSessionView
+            config={sessionConfig}
+            baseLangObj={baseLangObj}
+            concepts={CONCEPTS}
+            getMastery={getMastery}
+            updateMastery={updateMastery}
+            isStarred={isStarred}
+            toggleStar={toggleStar}
+            speak={speak}
+            slowSpeech={slowSpeech}
+            setSlowSpeech={setSlowSpeech}
+            speakingText={speakingText}
+            onExit={() => setView('language')}
+          />
+        )}
+
+        {view === 'phrasebook' && (
+          <PhrasebookView
+            baseLangObj={baseLangObj}
+            concepts={CONCEPTS}
+            categories={CATEGORIES}
+            getMastery={getMastery}
+            isStarred={isStarred}
+            toggleStar={toggleStar}
+            speak={speak}
+            slowSpeech={slowSpeech}
+            setSlowSpeech={setSlowSpeech}
+            speakingText={speakingText}
+            onStartStarredPractice={(code) => startSession(code, 'starred', 'flashcard')}
+          />
+        )}
+      </main>
+
+      {/* Liquid Glass Footer */}
+      <footer className="relative z-10 border-t border-white/[0.10] bg-[#050814]/65 backdrop-blur-2xl">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#94A3B8]">
+          <div className="flex items-center gap-2">
+            <QualcumLogoMark className="w-4 h-4 text-sky-300" />
+            <span className="font-semibold text-[#F8FAFC]">Qualcum</span>
+            <span>· Night Sky & Liquid Glass Active Recall</span>
+          </div>
+          <div className="text-sky-200/75">
+            Italiano · Deutsch · English · Español · Русский
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+// ============================================================================
+// 6. VIEW 1: LANGUAGE DESK DASHBOARD
+// ============================================================================
+
+function LanguageDeskView({
+  languages,
+  stats,
+  totalMastered,
+  streak,
+  baseLangObj,
+  onSelectLanguage,
+  onQuickPractice,
+  onOpenPhrasebook
+}) {
+  return (
+    <div className="space-y-8">
+      <section className={`relative overflow-hidden ${GLASS_PANEL} rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6`}>
+        <div
+          className="absolute inset-x-0 top-0 h-28 pointer-events-none opacity-45"
+          style={{
+            background: 'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 100%)'
+          }}
+        />
+        <div className="space-y-2.5 max-w-2xl relative z-10">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-sky-300 bg-white/[0.06] border border-white/[0.12] px-3 py-1 rounded-full">
+            <IconSparkles className="w-3.5 h-3.5 text-indigo-300" />
+            <span>Qualcum Study Desk</span>
+          </div>
+          <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#F8FAFC]">
+            Five languages under one night sky.
+          </h1>
+          <p className="text-sm sm:text-base text-slate-200/80 leading-relaxed">
+            Practice active recall, pronunciation, and grammar across{' '}
+            <strong className="font-semibold text-[#F8FAFC]">
+              Italian, German, English, Spanish, and Russian
+            </strong>
+            . Prompts currently display in{' '}
+            <span className="underline decoration-sky-400 decoration-2 underline-offset-4 font-semibold text-[#F8FAFC]">
+              {baseLangObj.nativeName}
+            </span>
+            .
+          </p>
+        </div>
+
+        <div className="grid grid-cols-3 gap-3 sm:gap-4 shrink-0 relative z-10">
+          <div className={`${GLASS_SUB_PANEL} rounded-2xl p-3.5 sm:p-4 text-center`}>
+            <div className="text-xl sm:text-2xl font-bold text-emerald-300">{totalMastered}</div>
+            <div className="text-[11px] uppercase tracking-wider text-slate-300/80 mt-0.5">Mastered</div>
+          </div>
+          <div className={`${GLASS_SUB_PANEL} rounded-2xl p-3.5 sm:p-4 text-center`}>
+            <div className="text-xl sm:text-2xl font-bold text-amber-300">{streak}</div>
+            <div className="text-[11px] uppercase tracking-wider text-slate-300/80 mt-0.5">Day Streak</div>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenPhrasebook}
+            className={`${GLASS_SUB_PANEL} hover:bg-white/[0.08] hover:border-sky-300/40 rounded-2xl p-3.5 sm:p-4 text-center transition-all group`}
+          >
+            <div className="text-xl sm:text-2xl font-bold text-[#F8FAFC] group-hover:text-sky-300 transition-colors">
+              {CONCEPTS.length * 5}
+            </div>
+            <div className="text-[11px] uppercase tracking-wider text-slate-300/80 mt-0.5">Phrases</div>
+          </button>
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xl font-bold text-[#F8FAFC]">Choose a Language</h2>
+          <span className="text-xs text-slate-300/75">Open topic decks or jump straight into flashcards</span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {languages.map((lang) => {
+            const st = stats[lang.code] || { total: 0, masteredCount: 0, avgPct: 0, starredCount: 0 };
+            const isBase = lang.code === baseLangObj.code;
+
+            return (
+              <div
+                key={lang.code}
+                className={`group relative overflow-hidden ${GLASS_CARD_INTERACTIVE} rounded-3xl p-6 flex flex-col justify-between`}
+              >
+                <div className="relative z-10">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-center gap-3.5">
+                      <div
+                        className={`w-12 h-12 rounded-2xl ${lang.softBg} backdrop-blur-md border ${lang.borderColor} shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] flex items-center justify-center font-bold text-lg ${lang.textColor}`}
+                      >
+                        {lang.badge}
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-xl font-bold text-[#F8FAFC]">{lang.nativeName}</h3>
+                          {isBase && (
+                            <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.10] border border-white/20 text-sky-200">
+                              Native
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs font-medium text-slate-300/75">
+                          {lang.name} · {lang.bcp47}
+                        </p>
+                      </div>
+                    </div>
+
+                    <ProgressRing progress={st.avgPct} size={52} strokeWidth={4.5} color={lang.ringColor}>
+                      <span className="text-xs font-bold text-[#F8FAFC]">{st.avgPct}%</span>
+                    </ProgressRing>
+                  </div>
+
+                  <p className="mt-4 text-sm text-slate-200/80 leading-relaxed">{lang.tagline}</p>
+
+                  <div className="mt-5 pt-4 border-t border-white/[0.10] flex items-center justify-between text-xs text-slate-300/80">
+                    <span>
+                      <strong className="text-emerald-300 font-semibold">
+                        {st.masteredCount}/{st.total}
+                      </strong>{' '}
+                      mastered
+                    </span>
+                    <span className="flex items-center gap-1 text-amber-200/95">
+                      <IconStar className="w-3.5 h-3.5 text-amber-400" filled />
+                      {st.starredCount} saved
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex items-center gap-2 relative z-10">
+                  <button
+                    type="button"
+                    onClick={() => onSelectLanguage(lang.code)}
+                    className={`flex-1 py-2.5 px-4 rounded-xl ${LIQUID_PRIMARY_BTN} text-sm font-semibold flex items-center justify-center gap-2`}
+                  >
+                    <span>Explore Decks</span>
+                    <IconArrowRight className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onQuickPractice(lang.code, 'flashcard')}
+                    className="py-2.5 px-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] backdrop-blur-xl border border-white/[0.16] hover:border-sky-300/50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22)] text-sky-200 text-sm font-medium transition-all"
+                    title={`Quick Flashcard Review (${lang.name})`}
+                  >
+                    <IconPlay className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+// ============================================================================
+// 7. VIEW 2: TOPIC & CATEGORY EXPLORER
+// ============================================================================
+
+function LanguageExplorerView({
+  langCode,
+  onChangeLang,
+  baseLangObj,
+  categories,
+  concepts,
+  getMastery,
+  starredCount,
+  onStartSession,
+  onBack
+}) {
+  const lang = LANGUAGES.find((l) => l.code === langCode) || LANGUAGES[0];
+  const [selectedMode, setSelectedMode] = useState('flashcard');
+
+  const categoryDecks = useMemo(() => {
+    return categories.map((cat) => {
+      const items = concepts.filter((c) => c.category === cat.id);
+      const totalPts = items.reduce((acc, item) => acc + getMastery(lang.code, item.id), 0);
+      const masteryPct = items.length ? Math.round(totalPts / items.length) : 0;
+      return { ...cat, items, masteryPct };
+    });
+  }, [categories, concepts, getMastery, lang.code]);
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-colors"
+        >
+          <IconArrowLeft className="w-4 h-4" />
+          <span>Back to Qualcum Desk</span>
+        </button>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {LANGUAGES.map((l) => (
+            <button
+              key={l.code}
+              type="button"
+              onClick={() => onChangeLang(l.code)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border backdrop-blur-xl ${
+                l.code === lang.code
+                  ? 'bg-white/[0.15] text-white border-white/30 shadow-[0_4px_16px_rgba(99,102,241,0.3),inset_0_1px_0_0_rgba(255,255,255,0.3)]'
+                  : 'bg-white/[0.04] text-slate-300/80 border-white/[0.12] hover:bg-white/[0.09] hover:text-white'
+              }`}
+            >
+              {l.badge} · {l.nativeName}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={`${GLASS_PANEL} rounded-3xl p-6 sm:p-8`}>
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="flex items-start sm:items-center gap-4">
+            <div
+              className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${lang.softBg} backdrop-blur-md border ${lang.borderColor} shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28)] flex items-center justify-center font-bold text-2xl ${lang.textColor} shrink-0`}
+            >
+              {lang.badge}
+            </div>
+            <div>
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-2xl sm:text-3xl font-bold text-[#F8FAFC]">{lang.nativeName}</h1>
+                <span className="text-sm text-slate-300/75 font-medium">({lang.name})</span>
+              </div>
+              <p className="text-sm text-slate-200/80 mt-1">{lang.tagline}</p>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:items-end gap-2">
+            <span className="text-[11px] uppercase tracking-wider font-semibold text-sky-300/90">
+              Select Practice Mode
+            </span>
+            <div className="inline-flex flex-wrap bg-white/[0.04] backdrop-blur-xl border border-white/[0.14] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14)] p-1 rounded-2xl gap-1">
+              <button
+                type="button"
+                onClick={() => setSelectedMode('flashcard')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all ${
+                  selectedMode === 'flashcard'
+                    ? 'bg-white/[0.15] text-white border border-white/25 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)]'
+                    : 'text-slate-300/80 hover:text-white hover:bg-white/[0.05]'
+                }`}
+              >
+                <IconLayers className="w-3.5 h-3.5" />
+                <span>Flashcards</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedMode('typing')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all ${
+                  selectedMode === 'typing'
+                    ? 'bg-white/[0.15] text-white border border-white/25 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)]'
+                    : 'text-slate-300/80 hover:text-white hover:bg-white/[0.05]'
+                }`}
+              >
+                <IconKeyboard className="w-3.5 h-3.5" />
+                <span>Active Recall</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedMode('quiz')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all ${
+                  selectedMode === 'quiz'
+                    ? 'bg-white/[0.15] text-white border border-white/25 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)]'
+                    : 'text-slate-300/80 hover:text-white hover:bg-white/[0.05]'
+                }`}
+              >
+                <IconListChecks className="w-3.5 h-3.5" />
+                <span>Quiz</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-6 pt-6 border-t border-white/[0.12] flex flex-wrap items-center justify-between gap-4">
+          <div className="text-xs sm:text-sm text-slate-300/80">
+            Prompts shown in <strong className="text-[#F8FAFC]">{baseLangObj.nativeName}</strong> · Target in{' '}
+            <strong className="text-[#F8FAFC]">{lang.nativeName}</strong>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {starredCount > 0 && (
+              <button
+                type="button"
+                onClick={() => onStartSession(lang.code, 'starred', selectedMode)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400/[0.14] hover:bg-amber-400/[0.22] backdrop-blur-xl border border-amber-300/35 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22)] text-amber-200 text-sm font-semibold transition-all"
+              >
+                <IconStar className="w-4 h-4 text-amber-400" filled />
+                <span>Review Starred ({starredCount})</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onStartSession(lang.code, 'all', selectedMode)}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl ${LIQUID_PRIMARY_BTN} text-sm font-semibold`}
+            >
+              <IconPlay className="w-4 h-4" />
+              <span>Practice All ({concepts.length} cards)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {categoryDecks.map((deck) => (
+          <div
+            key={deck.id}
+            className={`${GLASS_CARD_INTERACTIVE} rounded-2xl p-5 flex items-center justify-between gap-4`}
+          >
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                <h3 className="text-lg font-bold text-[#F8FAFC]">{deck.name}</h3>
+                <span className="text-xs px-2 py-0.5 rounded-full bg-white/[0.07] border border-white/[0.14] text-sky-200 font-medium">
+                  {deck.items.length} items
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-300/80">{deck.description}</p>
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => onStartSession(lang.code, deck.id, selectedMode)}
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-sky-300 hover:text-sky-200 hover:underline underline-offset-4"
+                >
+                  <span>
+                    Start {selectedMode === 'flashcard' ? 'Flashcards' : selectedMode === 'typing' ? 'Active Recall' : 'Quiz'}
+                  </span>
+                  <IconArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            <ProgressRing progress={deck.masteryPct} size={56} strokeWidth={4.5} color={lang.ringColor}>
+              <span className="text-xs font-bold text-[#F8FAFC]">{deck.masteryPct}%</span>
+            </ProgressRing>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// 8. VIEW 3: PRACTICE SESSIONS (FLASHCARDS, TYPING RECALL, MULTIPLE CHOICE)
+// ============================================================================
+
+function PracticeSessionView({
+  config,
+  baseLangObj,
+  concepts,
+  getMastery,
+  updateMastery,
+  isStarred,
+  toggleStar,
+  speak,
+  slowSpeech,
+  setSlowSpeech,
+  speakingText,
+  onExit
+}) {
+  const targetLang = LANGUAGES.find((l) => l.code === config.langCode) || LANGUAGES[0];
+  const [mode, setMode] = useState(config.mode || 'flashcard');
+
+  const deck = useMemo(() => {
+    let filtered = concepts;
+    if (config.categoryId === 'starred') {
+      filtered = concepts.filter((c) => isStarred(targetLang.code, c.id));
+    } else if (config.categoryId !== 'all') {
+      filtered = concepts.filter((c) => c.category === config.categoryId);
+    }
+    return filtered.length > 0 ? filtered : concepts;
+  }, [concepts, config.categoryId, isStarred, targetLang.code]);
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [completedCount, setCompletedCount] = useState(0);
+  const [sessionFinished, setSessionFinished] = useState(false);
+
+  const [typedInput, setTypedInput] = useState('');
+  const [typingResult, setTypingResult] = useState(null);
+  const inputRef = useRef(null);
+
+  const [selectedOptionId, setSelectedOptionId] = useState(null);
+
+  const currentConcept = deck[currentIndex] || deck[0];
+  const promptData = currentConcept[baseLangObj.code] || currentConcept.en;
+  const targetData = currentConcept[targetLang.code];
+  const currentMastery = getMastery(targetLang.code, currentConcept.id);
+  const starred = isStarred(targetLang.code, currentConcept.id);
+
+  const quizOptions = useMemo(() => {
+    const others = concepts.filter((c) => c.id !== currentConcept.id);
+    const shuffledOthers = [...others].sort((a, b) => {
+      const ha = (a.id.charCodeAt(a.id.length - 1) + currentIndex) % 7;
+      const hb = (b.id.charCodeAt(b.id.length - 1) + currentIndex) % 7;
+      return ha - hb;
+    });
+    const picks = [currentConcept, ...shuffledOthers.slice(0, 3)];
+    return picks.sort((a, b) => a.id.localeCompare(b.id));
+  }, [concepts, currentConcept, currentIndex]);
+
+  useEffect(() => {
+    setIsFlipped(false);
+    setTypedInput('');
+    setTypingResult(null);
+    setSelectedOptionId(null);
+    if (mode === 'typing' && inputRef.current) {
+      const timer = setTimeout(() => inputRef.current?.focus(), 60);
+      return () => clearTimeout(timer);
+    }
+  }, [currentIndex, mode]);
+
+  const handleCheckTyping = (e) => {
+    if (e) e.preventDefault();
+    if (typingResult) return;
+    const evalRes = evaluateAnswer(typedInput, targetData.term);
+    setTypingResult(evalRes);
+    setIsFlipped(true);
+    speak(targetData.term, targetLang.code);
+  };
+
+  const handleQuizSelect = (optionConcept) => {
+    if (selectedOptionId) return;
+    setSelectedOptionId(optionConcept.id);
+    setIsFlipped(true);
+    speak(targetData.term, targetLang.code);
+  };
+
+  const handleRateAndNext = useCallback(
+    (rating) => {
+      updateMastery(targetLang.code, currentConcept.id, rating);
+      setCompletedCount((c) => c + 1);
+      if (currentIndex + 1 < deck.length) {
+        setCurrentIndex((i) => i + 1);
+      } else {
+        setSessionFinished(true);
+      }
+    },
+    [currentConcept.id, currentIndex, deck.length, targetLang.code, updateMastery]
+  );
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (sessionFinished) return;
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+        return;
+      }
+      if (e.code === 'Space' && mode === 'flashcard') {
+        e.preventDefault();
+        setIsFlipped((prev) => {
+          const next = !prev;
+          if (next) speak(targetData.term, targetLang.code);
+          return next;
+        });
+      } else if (isFlipped) {
+        if (e.key === '1') handleRateAndNext('again');
+        if (e.key === '2') handleRateAndNext('good');
+        if (e.key === '3') handleRateAndNext('easy');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleRateAndNext, isFlipped, mode, sessionFinished, speak, targetData.term, targetLang.code]);
+
+  const restartSession = () => {
+    setCurrentIndex(0);
+    setCompletedCount(0);
+    setSessionFinished(false);
+    setIsFlipped(false);
+    setTypedInput('');
+    setTypingResult(null);
+    setSelectedOptionId(null);
+  };
+
+  if (sessionFinished) {
+    return (
+      <div className={`max-w-xl mx-auto ${GLASS_PANEL} rounded-3xl p-8 text-center space-y-6`}>
+        <div className="w-16 h-16 rounded-2xl bg-emerald-400/15 backdrop-blur-xl border border-emerald-300/35 text-emerald-300 flex items-center justify-center mx-auto shadow-[0_0_28px_rgba(52,211,153,0.3),inset_0_1px_0_0_rgba(255,255,255,0.3)]">
+          <IconAward className="w-9 h-9" />
+        </div>
+        <div className="space-y-2">
+          <h2 className="text-3xl font-bold text-[#F8FAFC]">Session Complete</h2>
+          <p className="text-sm text-slate-200/80">
+            You reviewed <strong className="text-white">{completedCount}</strong> {targetLang.nativeName} cards and saved your mastery progress to Qualcum.
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <button
+            type="button"
+            onClick={restartSession}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] backdrop-blur-xl border border-white/[0.16] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] text-[#F8FAFC] text-sm font-semibold transition-all"
+          >
+            <IconRotateCcw className="w-4 h-4" />
+            <span>Practice Deck Again</span>
+          </button>
+          <button
+            type="button"
+            onClick={onExit}
+            className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl ${LIQUID_PRIMARY_BTN} text-sm font-semibold`}
+          >
+            <span>Back to {targetLang.nativeName} Decks</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const progressPct = Math.round(((currentIndex + (isFlipped ? 1 : 0)) / deck.length) * 100);
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={onExit}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white"
+        >
+          <IconArrowLeft className="w-4 h-4" />
+          <span>End Session</span>
+        </button>
+
+        <div className="flex items-center bg-white/[0.04] backdrop-blur-xl border border-white/[0.14] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14)] p-1 rounded-2xl gap-1">
+          {[
+            { id: 'flashcard', label: 'Flashcard', Icon: IconLayers },
+            { id: 'typing', label: 'Type Recall', Icon: IconKeyboard },
+            { id: 'quiz', label: 'Quiz', Icon: IconListChecks }
+          ].map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setMode(id)}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold transition-all ${
+                mode === id
+                  ? 'bg-white/[0.15] text-white border border-white/25 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28)]'
+                  : 'text-slate-300/80 hover:text-white'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setSlowSpeech((s) => !s)}
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border backdrop-blur-xl transition-all ${
+            slowSpeech
+              ? 'bg-amber-400/[0.15] border-amber-300/40 text-amber-200 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22)]'
+              : 'bg-white/[0.05] border-white/[0.14] text-slate-300 hover:text-white'
+          }`}
+        >
+          <IconTurtle className="w-3.5 h-3.5" />
+          <span>{slowSpeech ? 'Slow Audio: ON' : 'Normal Speed'}</span>
+        </button>
+      </div>
+
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between text-xs font-medium text-slate-300/85">
+          <span>
+            {targetLang.nativeName} · Card {currentIndex + 1} of {deck.length}
+          </span>
+          <span className="text-sky-300">Item Mastery: {currentMastery}%</span>
+        </div>
+        <div className="h-2.5 w-full bg-white/[0.05] backdrop-blur-md border border-white/[0.12] rounded-full overflow-hidden p-0.5">
+          <div
+            className="h-full transition-all duration-300 rounded-full"
+            style={{
+              width: `${progressPct}%`,
+              backgroundColor: targetLang.ringColor,
+              boxShadow: `0 0 14px ${targetLang.ringColor}`
+            }}
+          />
+        </div>
+      </div>
+
+      <div className={`relative overflow-hidden ${GLASS_PANEL} rounded-3xl p-6 sm:p-10 space-y-6`}>
+        <div
+          className="absolute inset-x-0 top-0 h-24 pointer-events-none opacity-40"
+          style={{
+            background: 'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 100%)'
+          }}
+        />
+
+        <div className="flex items-center justify-between relative z-10">
+          <span className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-xl bg-white/[0.06] border border-white/[0.14] text-sky-200">
+            {CATEGORIES.find((c) => c.id === currentConcept.category)?.name}
+          </span>
+
+          <button
+            type="button"
+            onClick={() => toggleStar(targetLang.code, currentConcept.id)}
+            className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.10] border border-white/[0.10] transition-colors"
+            title={starred ? 'Remove from Saved Deck' : 'Save to Review Deck'}
+          >
+            <IconStar
+              className={`w-5 h-5 ${starred ? 'text-amber-400' : 'text-slate-300 hover:text-amber-300'}`}
+              filled={starred}
+            />
+          </button>
+        </div>
+
+        <div className="text-center space-y-2 py-2 relative z-10">
+          <span className="text-xs uppercase tracking-widest text-sky-300/90 font-semibold">
+            Translate into {targetLang.nativeName}
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#F8FAFC]">{promptData.term}</h2>
+          <p className="text-xs sm:text-sm text-slate-300/80 italic">“{promptData.example}”</p>
+        </div>
+
+        {mode === 'flashcard' && (
+          <div className="pt-2 relative z-10">
+            {!isFlipped ? (
+              <div className="flex flex-col items-center gap-3 py-6">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsFlipped(true);
+                    speak(targetData.term, targetLang.code);
+                  }}
+                  className={`px-7 py-3.5 rounded-2xl ${LIQUID_PRIMARY_BTN} font-semibold text-sm sm:text-base active:scale-95`}
+                >
+                  Reveal Answer
+                </button>
+                <span className="text-xs text-slate-300/75">
+                  Shortcut: Press <kbd className="px-1.5 py-0.5 bg-white/[0.08] rounded border border-white/20 text-sky-200">Space</kbd>
+                </span>
+              </div>
+            ) : (
+              <RevealedAnswerPanel
+                targetData={targetData}
+                targetLang={targetLang}
+                speak={speak}
+                speakingText={speakingText}
+              />
+            )}
+          </div>
+        )}
+
+        {mode === 'typing' && (
+          <div className="space-y-5 pt-2 relative z-10">
+            <form onSubmit={handleCheckTyping} className="space-y-3">
+              <input
+                ref={inputRef}
+                type="text"
+                value={typedInput}
+                onChange={(e) => setTypedInput(e.target.value)}
+                disabled={Boolean(typingResult)}
+                placeholder={`Type in ${targetLang.nativeName}...`}
+                className="w-full px-4 py-3.5 rounded-2xl bg-[#070B1E]/65 backdrop-blur-xl border border-white/[0.18] focus:border-sky-300 shadow-[inset_0_2px_8px_rgba(2,5,18,0.6)] text-[#F8FAFC] placeholder-slate-400/55 text-center text-lg font-medium focus:outline-none transition-colors"
+              />
+
+              {!typingResult && (
+                <div className="flex items-center justify-center gap-3">
+                  <button
+                    type="submit"
+                    className={`px-6 py-2.5 rounded-xl ${LIQUID_PRIMARY_BTN} text-sm font-semibold`}
+                  >
+                    Check Answer (Enter)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTypingResult({ isCorrect: false, isExact: false, hadAccentDiff: false });
+                      setIsFlipped(true);
+                      speak(targetData.term, targetLang.code);
+                    }}
+                    className="px-4 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white"
+                  >
+                    Don’t know
+                  </button>
+                </div>
+              )}
+            </form>
+
+            {typingResult && (
+              <div className="space-y-4">
+                <div
+                  className={`p-3.5 rounded-2xl backdrop-blur-xl border flex items-center justify-center gap-2 text-sm font-medium ${
+                    typingResult.isCorrect
+                      ? 'bg-emerald-400/[0.14] border-emerald-300/35 text-emerald-200'
+                      : 'bg-rose-400/[0.14] border-rose-300/35 text-rose-200'
+                  }`}
+                >
+                  {typingResult.isCorrect ? (
+                    <>
+                      <IconCheckCircle className="w-5 h-5 shrink-0" />
+                      <span>
+                        {typingResult.hadAccentDiff
+                          ? 'Correct! Accents/punctuation are graded leniently—check target below.'
+                          : 'Spot on! Exact match.'}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <IconAlertCircle className="w-5 h-5 shrink-0" />
+                      <span>
+                        {typedInput.trim()
+                          ? `You wrote: “${typedInput}” — compare with target below.`
+                          : 'Revealed target phrase below:'}
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                <RevealedAnswerPanel
+                  targetData={targetData}
+                  targetLang={targetLang}
+                  speak={speak}
+                  speakingText={speakingText}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {mode === 'quiz' && (
+          <div className="space-y-4 pt-2 relative z-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {quizOptions.map((opt) => {
+                const optTarget = opt[targetLang.code];
+                const isSelected = selectedOptionId === opt.id;
+                const isAnswer = opt.id === currentConcept.id;
+
+                let btnStyle =
+                  'bg-white/[0.045] hover:bg-white/[0.09] backdrop-blur-xl border-white/[0.14] hover:border-sky-300/45 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)] text-[#F8FAFC]';
+                if (selectedOptionId) {
+                  if (isAnswer) {
+                    btnStyle =
+                      'bg-emerald-400/[0.16] backdrop-blur-xl border-emerald-300/60 text-emerald-100';
+                  } else if (isSelected) {
+                    btnStyle = 'bg-rose-400/[0.16] backdrop-blur-xl border-rose-300/60 text-rose-100';
+                  } else {
+                    btnStyle = 'opacity-45 bg-white/[0.03] border-white/[0.08] text-slate-400';
+                  }
+                }
+
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => handleQuizSelect(opt)}
+                    disabled={Boolean(selectedOptionId)}
+                    className={`p-4 rounded-2xl border text-left transition-all flex items-center justify-between gap-3 ${btnStyle}`}
+                  >
+                    <div>
+                      <div className="font-semibold text-base">{optTarget.term}</div>
+                      <div className="text-xs text-slate-300/75 mt-0.5">/{optTarget.phonetic}/</div>
+                    </div>
+                    {selectedOptionId && isAnswer && <IconCheck className="w-5 h-5 text-emerald-300 shrink-0" />}
+                    {selectedOptionId && isSelected && !isAnswer && (
+                      <IconX className="w-5 h-5 text-rose-300 shrink-0" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {selectedOptionId && (
+              <RevealedAnswerPanel
+                targetData={targetData}
+                targetLang={targetLang}
+                speak={speak}
+                speakingText={speakingText}
+              />
+            )}
+          </div>
+        )}
+
+        {isFlipped && (
+          <div className="pt-6 border-t border-white/[0.12] space-y-3 relative z-10">
+            <div className="text-center text-xs font-medium text-slate-300/80">
+              Rate recall confidence to update spaced-repetition mastery:
+            </div>
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+              <button
+                type="button"
+                onClick={() => handleRateAndNext('again')}
+                className="py-3 px-3 rounded-2xl bg-rose-400/[0.12] hover:bg-rose-400/[0.22] backdrop-blur-xl border border-rose-300/35 text-rose-200 font-semibold text-xs sm:text-sm transition-all flex flex-col items-center gap-0.5"
+              >
+                <span>Again</span>
+                <span className="text-[10px] opacity-80 font-normal">Reset (-25%) · [1]</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleRateAndNext('good')}
+                className="py-3 px-3 rounded-2xl bg-amber-400/[0.12] hover:bg-amber-400/[0.22] backdrop-blur-xl border border-amber-300/35 text-amber-200 font-semibold text-xs sm:text-sm transition-all flex flex-col items-center gap-0.5"
+              >
+                <span>Good</span>
+                <span className="text-[10px] opacity-80 font-normal">Progress (+35%) · [2]</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleRateAndNext('easy')}
+                className="py-3 px-3 rounded-2xl bg-emerald-400/[0.14] hover:bg-emerald-400/[0.24] backdrop-blur-xl border border-emerald-300/40 text-emerald-200 font-semibold text-xs sm:text-sm transition-all flex flex-col items-center gap-0.5"
+              >
+                <span>Easy</span>
+                <span className="text-[10px] opacity-80 font-normal">Mastered (100%) · [3]</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function RevealedAnswerPanel({ targetData, targetLang, speak, speakingText }) {
+  const isSpeakingTerm = speakingText === targetData.term;
+  const isSpeakingExample = speakingText === targetData.example;
+
+  return (
+    <div className="bg-white/[0.055] backdrop-blur-2xl border border-white/[0.16] shadow-[0_12px_32px_rgba(2,5,18,0.45),inset_0_1px_0_0_rgba(255,255,255,0.24)] rounded-2xl p-5 sm:p-6 text-center space-y-4">
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-center gap-3">
+          <h3 className="text-2xl sm:text-3xl font-bold text-[#F8FAFC]">{targetData.term}</h3>
+          <button
+            type="button"
+            onClick={() => speak(targetData.term, targetLang.code)}
+            className={`p-2.5 rounded-full border transition-all ${
+              isSpeakingTerm
+                ? 'bg-sky-300 text-[#040712] border-white scale-110 shadow-[0_0_20px_rgba(56,189,248,0.75)]'
+                : `${LIQUID_PRIMARY_BTN} hover:scale-105`
+            }`}
+            title="Listen to pronunciation"
+          >
+            <IconVolume className="w-4 h-4" />
+          </button>
+        </div>
+
+        <p className="text-xs sm:text-sm font-mono text-sky-300/90">/{targetData.phonetic}/</p>
+      </div>
+
+      <div className="pt-3 border-t border-white/[0.12] space-y-1">
+        <div className="flex items-center justify-center gap-2">
+          <p className="text-sm sm:text-base font-medium text-[#F8FAFC]">{targetData.example}</p>
+          <button
+            type="button"
+            onClick={() => speak(targetData.example, targetLang.code)}
+            className={`p-1.5 rounded-lg transition-colors ${
+              isSpeakingExample
+                ? 'bg-sky-400/25 text-sky-200 border border-sky-300/30'
+                : 'text-slate-300 hover:bg-white/[0.10] hover:text-white'
+            }`}
+            title="Listen to example sentence"
+          >
+            <IconVolume className="w-3.5 h-3.5" />
+          </button>
+        </div>
+        <p className="text-xs text-slate-300/80">{targetData.exampleTrans}</p>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// 9. VIEW 4: SEARCHABLE MULTILINGUAL PHRASEBOOK
+// ============================================================================
+
+function PhrasebookView({
+  baseLangObj,
+  concepts,
+  categories,
+  getMastery,
+  isStarred,
+  toggleStar,
+  speak,
+  slowSpeech,
+  setSlowSpeech,
+  speakingText,
+  onStartStarredPractice
+}) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterLang, setFilterLang] = useState('it');
+  const [filterCategory, setFilterCategory] = useState('all');
+  const [onlyStarred, setOnlyStarred] = useState(false);
+
+  const selectedLangObj = LANGUAGES.find((l) => l.code === filterLang) || LANGUAGES[0];
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    return concepts.filter((concept) => {
+      if (filterCategory !== 'all' && concept.category !== filterCategory) return false;
+      if (onlyStarred && !isStarred(filterLang, concept.id)) return false;
+
+      if (!q) return true;
+      return LANGUAGES.some((l) => {
+        const entry = concept[l.code];
+        return (
+          entry.term.toLowerCase().includes(q) ||
+          entry.phonetic.toLowerCase().includes(q) ||
+          entry.example.toLowerCase().includes(q) ||
+          entry.exampleTrans.toLowerCase().includes(q)
+        );
+      });
+    });
+  }, [concepts, filterCategory, filterLang, isStarred, onlyStarred, searchQuery]);
+
+  const starredCountForLang = useMemo(
+    () => concepts.filter((c) => isStarred(filterLang, c.id)).length,
+    [concepts, filterLang, isStarred]
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className={`${GLASS_PANEL} rounded-3xl p-6 sm:p-8 space-y-5`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#F8FAFC]">Qualcum Phrasebook</h1>
+            <p className="text-sm text-slate-300/80 mt-1">
+              Search across Italian, German, English, Spanish, and Russian, play audio, and star phrases for review.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSlowSpeech((s) => !s)}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border backdrop-blur-xl transition-all ${
+                slowSpeech
+                  ? 'bg-amber-400/[0.15] border-amber-300/40 text-amber-200'
+                  : 'bg-white/[0.05] border-white/[0.14] text-slate-300 hover:text-white'
+              }`}
+            >
+              <IconTurtle className="w-4 h-4" />
+              <span>{slowSpeech ? 'Slow Audio' : 'Normal Speed'}</span>
+            </button>
+
+            {starredCountForLang > 0 && (
+              <button
+                type="button"
+                onClick={() => onStartStarredPractice(filterLang)}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${LIQUID_PRIMARY_BTN} text-xs font-semibold`}
+              >
+                <IconPlay className="w-3.5 h-3.5" />
+                <span>Practice Starred ({starredCountForLang})</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {LANGUAGES.map((l) => (
+            <button
+              key={l.code}
+              type="button"
+              onClick={() => setFilterLang(l.code)}
+              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border backdrop-blur-xl transition-all ${
+                filterLang === l.code
+                  ? 'bg-white/[0.15] text-white border-white/30 shadow-[0_4px_16px_rgba(99,102,241,0.3),inset_0_1px_0_0_rgba(255,255,255,0.3)]'
+                  : 'bg-white/[0.04] text-slate-300/80 border-white/[0.12] hover:bg-white/[0.09] hover:text-white'
+              }`}
+            >
+              {l.badge} · {l.nativeName}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div className="md:col-span-6 relative">
+            <IconSearch className="w-4 h-4 text-sky-300/80 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search phrases, phonetics, or meanings in any language..."
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#070B1E]/65 backdrop-blur-xl border border-white/[0.16] text-sm text-[#F8FAFC] placeholder-slate-400/60 focus:outline-none focus:border-sky-300"
+            />
+          </div>
+
+          <div className="md:col-span-4">
+            <select
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#070B1E]/65 backdrop-blur-xl border border-white/[0.16] text-sm text-[#F8FAFC] focus:outline-none focus:border-sky-300"
+            >
+              <option value="all" className="bg-[#0B1026]">All Topics ({concepts.length})</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id} className="bg-[#0B1026]">
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md:col-span-2">
+            <button
+              type="button"
+              onClick={() => setOnlyStarred((s) => !s)}
+              className={`w-full h-full py-2.5 px-3 rounded-xl border backdrop-blur-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all ${
+                onlyStarred
+                  ? 'bg-amber-400/[0.15] border-amber-300/40 text-amber-200'
+                  : 'bg-white/[0.05] border-white/[0.14] text-slate-300 hover:text-white'
+              }`}
+            >
+              <IconStar className="w-4 h-4" filled={onlyStarred} />
+              <span>Starred</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        {filteredItems.length === 0 ? (
+          <div className={`${GLASS_PANEL} rounded-2xl p-10 text-center text-slate-300 text-sm`}>
+            No matching phrases found. Try clearing your search or disabling the Starred filter.
+          </div>
+        ) : (
+          filteredItems.map((concept) => {
+            const entry = concept[filterLang];
+            const baseEntry = concept[baseLangObj.code] || concept.en;
+            const mastery = getMastery(filterLang, concept.id);
+            const starred = isStarred(filterLang, concept.id);
+            const isSpeaking = speakingText === entry.term;
+
+            return (
+              <div
+                key={concept.id}
+                className={`${GLASS_CARD_INTERACTIVE} rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}
+              >
+                <div className="space-y-1.5 flex-1">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => speak(entry.term, filterLang)}
+                      className={`p-2 rounded-xl border transition-all ${
+                        isSpeaking
+                          ? 'bg-sky-300 text-[#040712] border-white shadow-[0_0_16px_rgba(56,189,248,0.7)]'
+                          : 'bg-white/[0.07] border-white/[0.16] text-sky-200 hover:bg-white/[0.14] hover:text-white'
+                      }`}
+                      title={`Speak in ${selectedLangObj.nativeName}`}
+                    >
+                      <IconVolume className="w-4 h-4" />
+                    </button>
+
+                    <span className="text-lg sm:text-xl font-bold text-[#F8FAFC]">{entry.term}</span>
+                    <span className="text-xs font-mono text-sky-300/85">/{entry.phonetic}/</span>
+                  </div>
+
+                  <p className="text-sm font-medium text-slate-100/90 pl-10">{baseEntry.term}</p>
+
+                  <div className="pl-10 pt-1 text-xs text-slate-300/80 flex flex-wrap items-center gap-2">
+                    <span className="italic">“{entry.example}”</span>
+                    <button
+                      type="button"
+                      onClick={() => speak(entry.example, filterLang)}
+                      className="text-sky-300 hover:text-sky-200 underline"
+                    >
+                      Listen
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-3 pl-10 sm:pl-0 shrink-0">
+                  <span
+                    className={`text-xs font-semibold px-2.5 py-1 rounded-lg backdrop-blur-md border ${
+                      mastery >= 80
+                        ? 'bg-emerald-400/[0.15] border-emerald-300/35 text-emerald-200'
+                        : mastery > 0
+                        ? 'bg-amber-400/[0.15] border-amber-300/35 text-amber-200'
+                        : 'bg-white/[0.05] border-white/[0.12] text-slate-300'
+                    }`}
+                  >
+                    {mastery}% mastery
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => toggleStar(filterLang, concept.id)}
+                    className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.10] border border-white/[0.10] transition-colors"
+                    title={starred ? 'Remove Star' : 'Save to Review Deck'}
+                  >
+                    <IconStar
+                      className={`w-5 h-5 ${starred ? 'text-amber-400' : 'text-slate-300 hover:text-amber-300'}`}
+                      filled={starred}
+                    />
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
